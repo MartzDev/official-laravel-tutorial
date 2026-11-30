@@ -56,3 +56,5 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+The current version of Penguin UI components is licensed under the MIT license. This means you can use them for commercial purposes, modification, distribution, and private use, as long as you provide proper attribution and credit. By: [Salar Houshvand Copyright (c) 2025](https://www.penguinui.com/docs/license)
