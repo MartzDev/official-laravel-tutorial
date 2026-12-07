@@ -278,7 +278,6 @@
                     <div class="m-5 p-5 rounded-xl shadow-md">
                         {{ $slot }}
                     </div>
-                    </d>
                 </div>
             </div>
         </div>
