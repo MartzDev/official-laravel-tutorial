@@ -1,3 +1,5 @@
+@props(['title' => null])
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -267,17 +269,19 @@
             <!-- main content  -->
             <div id="main-content" class="p-4">
                 <div class="overflow-y-auto">
-                    <div class="m-5 p-5 rounded-xl shadow-lg">
-                        {{ $title ? '' : ''}}
-                    </div>
+                    @if ($title?->hasActualContent())
+                        <div class="m-5 p-5 rounded-xl shadow-lg">
+                            {{ $title }}
+                        </div>
+                    @endif
 
                     <div class="m-5 p-5 rounded-xl shadow-md">
                         {{ $slot }}
                     </div>
+                    </d>
                 </div>
             </div>
         </div>
-    </div>
 </body>
 
 </html>
