@@ -251,7 +251,7 @@
 
                         <!-- menu -->
                         <div x-cloak x-show="userDropdownIsOpen"
-                            class="absolute top-14 right-0 z-20 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
+                            class="absolute top-full right-0 z-20 mt-2 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
                             role="menu" x-on:click.outside="userDropdownIsOpen = false"
                             x-on:keydown.down.prevent="$focus.wrap().next()"
                             x-on:keydown.up.prevent="$focus.wrap().previous()" x-transition=""

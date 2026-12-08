@@ -6,7 +6,7 @@
             this.open = false;
             window.applyTheme(mode, event);
         }
-    }" class="relative" x-on:theme-changed.window="current = $event.detail.theme"
+    }" class="relative flex items-center self-stretch" x-on:theme-changed.window="current = $event.detail.theme"
     x-on:keydown.esc.window="open = false">
     <!-- Botón disparador -->
     <button type="button"
@@ -39,7 +39,7 @@
 
     <!-- Menú desplegable -->
     <div x-cloak x-show="open"
-        class="absolute top-12 right-0 z-20 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
+        class="absolute top-full right-0 z-20 mt-2 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
         role="menu" x-on:click.outside="open = false" x-on:keydown.down.prevent="$focus.wrap().next()"
         x-on:keydown.up.prevent="$focus.wrap().previous()" x-transition="" x-trap="open">
 
