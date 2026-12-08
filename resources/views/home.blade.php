@@ -26,27 +26,29 @@
                                     src="https://penguinui.s3.amazonaws.com/component-assets/avatar-8.webp" alt=""
                                     loading="lazy" />
                                 <div class="flex flex-col">
-                                    <span class="font-medium text-on-surface-strong">{{ $chirp['author'] }}</span>
-                                    <span class="text-xs text-on-surface/75">{{ $chirp['userName'] }}</span>
+                                    <span class="font-medium text-on-surface-strong">{{ $chirp->user->name }}</span>
+                                    <span class="text-xs text-on-surface/75">{{ $chirp->user->username }}</span>
                                 </div>
                             </div>
                         </td>
-                        <td class="hidden p-4 whitespace-nowrap md:table-cell">{{ $chirp['memberSince'] }}</td>
-                        <td class="min-w-60 max-w-md p-4">{{ $chirp['message'] }}</td>
-                        <td class="p-4 whitespace-nowrap tabular-nums">{{ $chirp['likes'] }}</td>
-                        <td class="p-4 whitespace-nowrap tabular-nums">{{ $chirp['time'] }}</td>
+                        <td class="hidden p-4 whitespace-nowrap md:table-cell">
+                            {{ $chirp->user->created_at->diffForHumans() }}
+                        </td>
+                        <td class="min-w-60 max-w-md p-4 truncate">{{ $chirp->message }}</td>
+                        <td class="p-4 whitespace-nowrap tabular-nums">{{ $chirp->likes }}</td>
+                        <td class="p-4 whitespace-nowrap tabular-nums">{{ $chirp->created_at->diffForHumans() }}</td>
                         <td class="p-4">
                             <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                <button type="button" aria-label="Like chirp by {{ $chirp['author'] }}" aria-pressed="false"
-                                    title="Like"
+                                <button type="button" aria-label="Like chirp by {{ $chirp->user->name }}"
+                                    aria-pressed="false" title="Like"
                                     class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                                     <x-lucide-heart class="size-4 shrink-0" aria-hidden="true" />
                                 </button>
-                                <button type="button" aria-label="Edit chirp by {{ $chirp['author'] }}" title="Edit"
+                                <button type="button" aria-label="Edit chirp by {{ $chirp->user->name }}" title="Edit"
                                     class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-info/40 hover:bg-info/10 hover:text-info focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                                     <x-lucide-pencil class="size-4 shrink-0" aria-hidden="true" />
                                 </button>
-                                <button type="button" aria-label="Delete chirp by {{ $chirp['author'] }}" title="Delete"
+                                <button type="button" aria-label="Delete chirp by {{ $chirp->user->name }}" title="Delete"
                                     class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger active:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
                                     <x-lucide-trash class="size-4 shrink-0" aria-hidden="true" />
                                 </button>
@@ -62,5 +64,8 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+    <div class="pt-5">
+        {{ $chirps->links() }}
     </div>
 </x-layout>

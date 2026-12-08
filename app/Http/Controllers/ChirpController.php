@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Chirp;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Testing\Fakes\Fake;
 use Illuminate\View\View;
-
-use function Illuminate\Support\now;
 
 class ChirpController extends Controller
 {
@@ -16,32 +13,10 @@ class ChirpController extends Controller
      */
     public function index(): View
     {
-        $chirps = [
-            [
-                'author' => 'Jane Doe',
-                'userName' => '@JaneDoe',
-                'memberSince' => 'Nov 14, 2021',
-                'message' => 'Hello world',
-                'likes' => 50,
-                'time' => '5 minutes ago',
-            ],
-            [
-                'author' => 'Jhon Smith',
-                'userName' => '@JhonSmith',
-                'memberSince' => 'Agu 20, 2020',
-                'message' => 'Laravel',
-                'likes' => 100,
-                'time' => '10 minutes ago',
-            ],
-            [
-                'author' => 'Alice Johnson',
-                'userName' => '@AliceJohnson',
-                'memberSince' => now()->toDateString(),
-                'message' => 'Alpinejs',
-                'likes' => 500,
-                'time' => '3 hours ago',
-            ]
-        ];
+        $chirps = Chirp::with('user')
+            ->latest()
+            ->paginate(5);
+
         return view('home', ['chirps' => $chirps]);
     }
 

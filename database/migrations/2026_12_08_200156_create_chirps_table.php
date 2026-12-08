@@ -17,10 +17,8 @@ return new class extends Migration
                 ->nullable()
                 ->constrained()
                 ->cascadeOnDelete();
-            $table->string('author');
-            $table->string('user_name');
             $table->string('message');
-            $table->integer('likes')->default(0);
+            $table->unsignedInteger('likes')->default(0);
             $table->timestamps();
         });
     }
