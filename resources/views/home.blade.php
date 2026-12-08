@@ -4,7 +4,7 @@
     </x-slot:title> --}}
 
     <div class="block">
-        <p class="font-medium text-lg">Welcome to {{ config('app.name') }}</p>
-        <p>This is your brand Laravel application. Time to make it sing (or chirp)!</p>
+        <p class="font-medium text-lg dark:text-primary-dark">Welcome to {{ config('app.name') }}</p>
+        <p class="dark:text-primary-dark">This is your brand Laravel application. Time to make it sing (or chirp)!</p>
     </div>
 </x-layout>
