@@ -8,3 +8,6 @@ Route::get('/', function () {
 });
 
 Route::get('home', [ChirpController::class, 'index'])->name('home');
+
+Route::resource('chirps', ChirpController::class);
+Route::post('chirps/{chirp}/like', [ChirpController::class, 'like'])->name('chirps.like');

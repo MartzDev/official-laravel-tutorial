@@ -2,7 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreChirpRequest;
+use App\Http\Requests\UpdateChirpRequest;
 use App\Models\Chirp;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -11,60 +16,109 @@ class ChirpController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $chirps = Chirp::with('user')
-            ->latest()
-            ->paginate(5);
+        $search = trim((string) $request->query('search', ''));
 
-        return view('home', ['chirps' => $chirps]);
+        $chirps = Chirp::query()
+            ->with('user')
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $query->where(function (Builder $subQuery) use ($search): void {
+                    $subQuery->where('message', 'like', "%{$search}%")
+                        ->orWhereHas('user', function (Builder $userQuery) use ($search): void {
+                            $userQuery->where('name', 'like', "%{$search}%")
+                                ->orWhere('username', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest()
+            ->paginate(5)
+            ->withQueryString();
+
+        return view('chirps.index', [
+            'chirps' => $chirps,
+            'search' => $search,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
-        //
+        $users = User::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'username']);
+
+        return view('chirps.create', [
+            'users' => $users,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreChirpRequest $request): RedirectResponse
     {
-        //
+        Chirp::create($request->validated());
+
+        return to_route('chirps.index')
+            ->with('status', 'Chirp creado correctamente.');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Chirp $chirp): View
     {
-        //
+        $chirp->load('user');
+
+        return view('chirps.show', [
+            'chirp' => $chirp,
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Chirp $chirp): View
     {
-        //
+        $chirp->load('user');
+
+        return view('chirps.edit', [
+            'chirp' => $chirp,
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateChirpRequest $request, Chirp $chirp): RedirectResponse
     {
-        //
+        $chirp->update($request->validated());
+
+        return to_route('chirps.index')
+            ->with('status', 'Chirp actualizado correctamente.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Chirp $chirp): RedirectResponse
     {
-        //
+        $chirp->delete();
+
+        return to_route('chirps.index')
+            ->with('status', 'Chirp eliminado correctamente.');
+    }
+
+    /**
+     * Increment the like counter for the specified chirp.
+     */
+    public function like(Chirp $chirp): RedirectResponse
+    {
+        $chirp->increment('likes');
+
+        return back();
     }
 }

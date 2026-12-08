@@ -101,22 +101,29 @@
             </a>
 
             <!-- search  -->
-            <div class="relative my-4 flex w-full max-w-xs flex-col gap-1 text-on-surface">
+            <form method="GET" action="{{ route('chirps.index') }}"
+                class="relative my-4 flex w-full max-w-xs flex-col gap-1 text-on-surface">
                 <x-lucide-search
                     class="pointer-events-none absolute left-2 top-1/2 size-5 -translate-y-1/2 text-on-surface/50"
                     aria-hidden="true" />
-                <input type="search"
+                <input type="search" value="{{ request('search') }}"
                     class="w-full border border-outline rounded-radius bg-surface px-2 py-1.5 pl-9 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-75"
-                    name="search" aria-label="Search" placeholder="Search" />
-            </div>
+                    name="search" aria-label="Search chirps" placeholder="Buscar chirps..." />
+            </form>
 
             <!-- sidebar links  -->
             <div class="flex flex-col gap-2 overflow-y-auto pb-6">
-                <a href="#"
-                    class="flex items-center rounded-radius gap-2 bg-primary/10 px-2 py-1.5 text-sm font-medium text-on-surface-strong underline-offset-2 focus-visible:underline focus:outline-hidden">
-                    <x-lucide-bar-chart class="size-5" />
-                    <span>Dashboard</span>
-                    <span class="sr-only">active</span>
+                <a href="{{ route('chirps.index') }}"
+                    @class([
+                        'flex items-center rounded-radius gap-2 px-2 py-1.5 text-sm font-medium underline-offset-2 focus-visible:underline focus:outline-hidden',
+                        'bg-primary/10 text-on-surface-strong' => request()->routeIs('chirps.*', 'home'),
+                        'text-on-surface hover:bg-primary/5 hover:text-on-surface-strong' => ! request()->routeIs('chirps.*', 'home'),
+                    ])>
+                    <x-lucide-message-square class="size-5 shrink-0" aria-hidden="true" />
+                    <span>Chirps</span>
+                    @if (request()->routeIs('chirps.*', 'home'))
+                        <span class="sr-only">active</span>
+                    @endif
                 </a>
             </div>
         </nav>
@@ -221,6 +228,8 @@
             <!-- main content  -->
             <div id="main-content" class="p-4">
                 <div class="overflow-y-auto">
+                    <x-flash-alert />
+
                     @if ($title?->hasActualContent())
                         <div class="m-5 p-5">
                             {{ $title }}
@@ -234,6 +243,8 @@
             </div>
         </div>
     </div>
+
+    <x-confirm-delete-modal />
 </body>
 
 </html>
