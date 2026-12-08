@@ -227,7 +227,7 @@
                         </div>
                     @endif
 
-                    <div class="m-5 p-5 rounded-xl shadow-lg bg-surface-alt">
+                    <div class="m-5 p-5">
                         {{ $slot }}
                     </div>
                 </div>
