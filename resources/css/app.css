@@ -3,33 +3,25 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+:root {
+    color-scheme: light dark;
+}
+
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    /* Light Theme */
-    --color-surface: var(--color-white);
-    --color-surface-alt: var(--color-neutral-50);
-    --color-on-surface: var(--color-neutral-600);
-    --color-on-surface-strong: var(--color-neutral-900);
-    --color-primary: var(--color-black);
-    --color-on-primary: var(--color-neutral-100);
-    --color-secondary: var(--color-neutral-800);
-    --color-on-secondary: var(--color-white);
-    --color-outline: var(--color-neutral-300);
-    --color-outline-strong: var(--color-neutral-800);
-
-    /* Dark Theme */
-    --color-surface-dark: var(--color-neutral-950);
-    --color-surface-dark-alt: var(--color-neutral-900);
-    --color-on-surface-dark: var(--color-neutral-300);
-    --color-on-surface-dark-strong: var(--color-white);
-    --color-primary-dark: var(--color-white);
-    --color-on-primary-dark: var(--color-black);
-    --color-secondary-dark: var(--color-neutral-300);
-    --color-on-secondary-dark: var(--color-black);
-    --color-outline-dark: var(--color-neutral-700);
-    --color-outline-dark-strong: var(--color-neutral-300);
+    /* Semantic Theme Tokens (light-dark() nativo) */
+    --color-surface: light-dark(var(--color-white), var(--color-neutral-950));
+    --color-surface-alt: light-dark(var(--color-neutral-50), var(--color-neutral-900));
+    --color-on-surface: light-dark(var(--color-neutral-600), var(--color-neutral-300));
+    --color-on-surface-strong: light-dark(var(--color-neutral-900), var(--color-white));
+    --color-primary: light-dark(var(--color-black), var(--color-white));
+    --color-on-primary: light-dark(var(--color-neutral-100), var(--color-black));
+    --color-secondary: light-dark(var(--color-neutral-800), var(--color-neutral-300));
+    --color-on-secondary: light-dark(var(--color-white), var(--color-black));
+    --color-outline: light-dark(var(--color-neutral-300), var(--color-neutral-700));
+    --color-outline-strong: light-dark(var(--color-neutral-800), var(--color-neutral-300));
 
     /* Shared Colors */
     --color-info: var(--color-sky-500);
@@ -43,4 +35,36 @@
 
     /* Border Radius */
     --radius-radius: var(--radius-sm);
+}
+
+/* Evita el parpadeo de iconos ocultos antes de que cargue Alpine.js */
+[x-cloak] {
+    display: none !important;
+}
+
+/* Animación circular suave con View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+    animation: theme-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes theme-reveal {
+    from {
+        clip-path: circle(0px at var(--x, 50%) var(--y, 50%));
+    }
+
+    to {
+        clip-path: circle(var(--r, 150vmax) at var(--x, 50%) var(--y, 50%));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-new(root) {
+        animation: none;
+    }
 }
