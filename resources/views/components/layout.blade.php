@@ -163,66 +163,77 @@
                 <div class="flex items-center gap-2">
                     <x-theme-switcher />
 
-                    <!-- Profile Menu  -->
-                    <div x-data="{ userDropdownIsOpen: false }" class="relative"
-                        x-on:keydown.esc.window="userDropdownIsOpen = false">
-                        <button type="button"
-                            class="flex w-full items-center rounded-radius gap-2 p-2 text-left text-on-surface hover:bg-primary/5 hover:text-on-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                            x-bind:class="userDropdownIsOpen ? 'bg-primary/10' : ''" aria-haspopup="true"
-                            x-on:click="userDropdownIsOpen = ! userDropdownIsOpen"
-                            x-bind:aria-expanded="userDropdownIsOpen">
-                            <img src="https://penguinui.s3.amazonaws.com/component-assets/avatar-7.webp"
-                                class="size-8 object-cover rounded-radius" alt="avatar" aria-hidden="true" />
-                            <div class="hidden md:flex flex-col">
-                                <span class="text-sm font-bold text-on-surface-strong">Alex
-                                    Martinez</span>
-                                <span class="text-xs" aria-hidden="true">@alexmartinez</span>
-                                <span class="sr-only">profile settings</span>
-                            </div>
-                        </button>
+                    @auth
+                        <!-- Profile Menu  -->
+                        <div x-data="{ userDropdownIsOpen: false }" class="relative"
+                            x-on:keydown.esc.window="userDropdownIsOpen = false">
+                            <button type="button"
+                                class="flex w-full items-center rounded-radius gap-2 p-2 text-left text-on-surface hover:bg-primary/5 hover:text-on-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer"
+                                x-bind:class="userDropdownIsOpen ? 'bg-primary/10' : ''" aria-haspopup="true"
+                                x-on:click="userDropdownIsOpen = ! userDropdownIsOpen"
+                                x-bind:aria-expanded="userDropdownIsOpen">
+                                <img src="https://penguinui.s3.amazonaws.com/component-assets/avatar-7.webp"
+                                    class="size-8 object-cover rounded-radius" alt="avatar" aria-hidden="true" />
+                                <div class="hidden md:flex flex-col">
+                                    <span class="text-sm font-bold text-on-surface-strong">{{ auth()->user()->name }}</span>
+                                    <span class="text-xs" aria-hidden="true">{{ auth()->user()->username }}</span>
+                                    <span class="sr-only">profile settings</span>
+                                </div>
+                            </button>
 
-                        <!-- menu -->
-                        <div x-cloak x-show="userDropdownIsOpen"
-                            class="absolute top-full right-0 z-20 mt-2 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
-                            role="menu" x-on:click.outside="userDropdownIsOpen = false"
-                            x-on:keydown.down.prevent="$focus.wrap().next()"
-                            x-on:keydown.up.prevent="$focus.wrap().previous()" x-transition=""
-                            x-trap="userDropdownIsOpen">
+                            <!-- menu -->
+                            <div x-cloak x-show="userDropdownIsOpen"
+                                class="absolute top-full right-0 z-20 mt-2 h-fit w-48 border divide-y divide-outline border-outline bg-surface rounded-radius"
+                                role="menu" x-on:click.outside="userDropdownIsOpen = false"
+                                x-on:keydown.down.prevent="$focus.wrap().next()"
+                                x-on:keydown.up.prevent="$focus.wrap().previous()" x-transition=""
+                                x-trap="userDropdownIsOpen">
 
-                            <div class="flex flex-col py-1.5">
-                                <a href="#"
-                                    class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
-                                    role="menuitem">
-                                    <x-lucide-user class="size-5" />
-                                    <span>Profile</span>
-                                </a>
-                            </div>
+                                <div class="flex flex-col px-2.5 py-2 md:hidden">
+                                    <span class="text-sm font-bold text-on-surface-strong">{{ auth()->user()->name }}</span>
+                                    <span class="text-xs text-on-surface/75">{{ auth()->user()->username }}</span>
+                                </div>
 
-                            <div class="flex flex-col py-1.5">
-                                <a href="#"
-                                    class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
-                                    role="menuitem">
-                                    <x-lucide-settings class="size-5" />
-                                    <span>Settings</span>
-                                </a>
-                                <a href="#"
-                                    class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
-                                    role="menuitem">
-                                    <x-lucide-credit-card class="size-5" />
-                                    <span>Payments</span>
-                                </a>
-                            </div>
+                                <div class="flex flex-col py-1.5">
+                                    <a href="{{ route('chirps.index') }}"
+                                        class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
+                                        role="menuitem">
+                                        <x-lucide-message-square class="size-5" aria-hidden="true" />
+                                        <span>Chirps</span>
+                                    </a>
+                                    <a href="{{ route('chirps.create') }}"
+                                        class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
+                                        role="menuitem">
+                                        <x-lucide-plus class="size-5" aria-hidden="true" />
+                                        <span>Nuevo Chirp</span>
+                                    </a>
+                                </div>
 
-                            <div class="flex flex-col py-1.5">
-                                <a href="#"
-                                    class="flex items-center gap-2 px-2 py-1.5 text-sm font-medium text-on-surface underline-offset-2 hover:bg-primary/5 hover:text-on-surface-strong focus-visible:underline focus:outline-hidden"
-                                    role="menuitem">
-                                    <x-lucide-log-out class="size-5" />
-                                    <span>Sign Out</span>
-                                </a>
+                                <div class="flex flex-col py-1.5">
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="flex w-full items-center gap-2 px-2 py-1.5 text-left text-sm font-medium text-on-surface underline-offset-2 hover:bg-danger/10 hover:text-danger focus-visible:underline focus:outline-hidden cursor-pointer"
+                                            role="menuitem">
+                                            <x-lucide-log-out class="size-5" aria-hidden="true" />
+                                            <span>Cerrar sesión</span>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @else
+                        <div class="flex items-center gap-2">
+                            <a href="{{ route('login') }}"
+                                class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface px-3 py-2 text-sm font-medium text-on-surface transition hover:bg-primary/5 hover:text-on-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                Iniciar sesión
+                            </a>
+                            <a href="{{ route('register') }}"
+                                class="inline-flex items-center justify-center rounded-radius border border-primary bg-primary px-3 py-2 text-sm font-medium text-on-primary transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                Registrarse
+                            </a>
+                        </div>
+                    @endauth
                 </div>
             </nav>
             <!-- main content  -->

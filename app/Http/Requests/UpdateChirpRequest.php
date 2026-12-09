@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Chirp;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateChirpRequest extends FormRequest
@@ -11,7 +12,10 @@ class UpdateChirpRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        $chirp = $this->route('chirp');
+
+        return $chirp instanceof Chirp
+            && ($this->user()?->can('update', $chirp) ?? false);
     }
 
     /**

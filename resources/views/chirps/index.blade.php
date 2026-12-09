@@ -8,11 +8,13 @@
                 </p>
             </div>
 
-            <a href="{{ route('chirps.create') }}"
-                class="inline-flex items-center gap-2 rounded-radius border border-primary bg-primary px-4 py-2 text-sm font-medium text-on-primary transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                <x-lucide-plus class="size-4 shrink-0" aria-hidden="true" />
-                <span>Nuevo Chirp</span>
-            </a>
+            @auth
+                <a href="{{ route('chirps.create') }}"
+                    class="inline-flex items-center gap-2 rounded-radius border border-primary bg-primary px-4 py-2 text-sm font-medium text-on-primary transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    <x-lucide-plus class="size-4 shrink-0" aria-hidden="true" />
+                    <span>Nuevo Chirp</span>
+                </a>
+            @endauth
         </div>
     </x-slot:title>
 
@@ -71,14 +73,22 @@
                         <td class="p-4 whitespace-nowrap tabular-nums">{{ $chirp->created_at->diffForHumans() }}</td>
                         <td class="p-4">
                             <div class="flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                <form method="POST" action="{{ route('chirps.like', $chirp) }}">
-                                    @csrf
-                                    <button type="submit"
-                                        aria-label="Like chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Like"
-                                        class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 cursor-pointer">
+                                @auth
+                                    <form method="POST" action="{{ route('chirps.like', $chirp) }}">
+                                        @csrf
+                                        <button type="submit"
+                                            aria-label="Like chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Like"
+                                            class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 cursor-pointer">
+                                            <x-lucide-heart class="size-4 shrink-0" aria-hidden="true" />
+                                        </button>
+                                    </form>
+                                @else
+                                    <a href="{{ route('login') }}"
+                                        aria-label="Inicia sesión para dar like" title="Inicia sesión para dar like"
+                                        class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                         <x-lucide-heart class="size-4 shrink-0" aria-hidden="true" />
-                                    </button>
-                                </form>
+                                    </a>
+                                @endauth
 
                                 <a href="{{ route('chirps.show', $chirp) }}"
                                     aria-label="View chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Ver detalle"
@@ -86,18 +96,22 @@
                                     <x-lucide-eye class="size-4 shrink-0" aria-hidden="true" />
                                 </a>
 
-                                <a href="{{ route('chirps.edit', $chirp) }}"
-                                    aria-label="Edit chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Editar"
-                                    class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-info/40 hover:bg-info/10 hover:text-info focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80">
-                                    <x-lucide-pencil class="size-4 shrink-0" aria-hidden="true" />
-                                </a>
+                                @can('update', $chirp)
+                                    <a href="{{ route('chirps.edit', $chirp) }}"
+                                        aria-label="Edit chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Editar"
+                                        class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-info/40 hover:bg-info/10 hover:text-info focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80">
+                                        <x-lucide-pencil class="size-4 shrink-0" aria-hidden="true" />
+                                    </a>
+                                @endcan
 
-                                <button type="button"
-                                    x-on:click="$dispatch('open-delete-modal', { action: '{{ route('chirps.destroy', $chirp) }}', label: 'el chirp de {{ addslashes($chirp->user?->name ?? 'Anónimo') }}' })"
-                                    aria-label="Delete chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Eliminar"
-                                    class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger active:opacity-80 cursor-pointer">
-                                    <x-lucide-trash class="size-4 shrink-0" aria-hidden="true" />
-                                </button>
+                                @can('delete', $chirp)
+                                    <button type="button"
+                                        x-on:click="$dispatch('open-delete-modal', { action: '{{ route('chirps.destroy', $chirp) }}', label: 'el chirp de {{ addslashes($chirp->user?->name ?? 'Anónimo') }}' })"
+                                        aria-label="Delete chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Eliminar"
+                                        class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger active:opacity-80 cursor-pointer">
+                                        <x-lucide-trash class="size-4 shrink-0" aria-hidden="true" />
+                                    </button>
+                                @endcan
                             </div>
                         </td>
                     </tr>

@@ -4,7 +4,9 @@
             <div>
                 <h1 class="text-xl font-bold text-on-surface-strong">Nuevo Chirp</h1>
                 <p class="mt-0.5 text-sm text-on-surface/80">
-                    Publica un nuevo mensaje corto asociado a un usuario.
+                    Publicando como
+                    <span class="font-medium text-on-surface-strong">{{ auth()->user()->name }}</span>
+                    ({{ auth()->user()->username }})
                 </p>
             </div>
 
@@ -22,24 +24,6 @@
             @csrf
 
             <div class="flex flex-col gap-1.5">
-                <label for="user_id" class="text-sm font-medium text-on-surface-strong">
-                    Autor
-                </label>
-                <select id="user_id" name="user_id" required
-                    class="w-full rounded-radius border border-outline bg-surface px-3 py-2 text-sm text-on-surface-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                    <option value="" disabled @selected(! old('user_id'))>Selecciona un usuario</option>
-                    @foreach ($users as $user)
-                        <option value="{{ $user->id }}" @selected((int) old('user_id') === $user->id)>
-                            {{ $user->name }} ({{ $user->username }})
-                        </option>
-                    @endforeach
-                </select>
-                @error('user_id')
-                    <p class="text-xs font-medium text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="flex flex-col gap-1.5">
                 <div class="flex items-center justify-between">
                     <label for="message" class="text-sm font-medium text-on-surface-strong">
                         Mensaje
@@ -49,7 +33,7 @@
                         x-text="`${message.length} / 255`"></span>
                 </div>
 
-                <textarea id="message" name="message" rows="4" maxlength="255" required x-model="message"
+                <textarea id="message" name="message" rows="4" maxlength="255" required autofocus x-model="message"
                     placeholder="¿Qué estás pensando?"
                     class="w-full rounded-radius border border-outline bg-surface px-3 py-2 text-sm text-on-surface-strong placeholder:text-on-surface/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"></textarea>
 

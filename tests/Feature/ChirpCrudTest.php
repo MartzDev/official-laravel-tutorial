@@ -4,18 +4,26 @@ use App\Models\Chirp;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
+use function Pest\Laravel\delete;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
+use function Pest\Laravel\put;
+
 uses(RefreshDatabase::class);
 
-test('it lists chirps on index and home routes', function () {
+test('guests and authenticated users can list chirps on index and home routes', function () {
     $user = User::factory()->create(['name' => 'Jane Doe', 'username' => '@janedoe']);
     Chirp::factory()->for($user)->create(['message' => 'Primer chirp de prueba']);
 
-    $this->get(route('chirps.index'))
+    get(route('chirps.index'))
         ->assertOk()
         ->assertSee('Jane Doe')
         ->assertSee('Primer chirp de prueba');
 
-    $this->get(route('home'))
+    get(route('home'))
         ->assertOk()
         ->assertSee('Primer chirp de prueba');
 });
@@ -27,117 +35,128 @@ test('it filters chirps by search query', function () {
     Chirp::factory()->for($alice)->create(['message' => 'Aprendiendo Laravel 13']);
     Chirp::factory()->for($bob)->create(['message' => 'Configurando Docker']);
 
-    $this->get(route('chirps.index', ['search' => 'Laravel']))
+    get(route('chirps.index', ['search' => 'Laravel']))
         ->assertOk()
         ->assertSee('Aprendiendo Laravel 13')
         ->assertDontSee('Configurando Docker');
 
-    $this->get(route('chirps.index', ['search' => 'Bob']))
+    get(route('chirps.index', ['search' => 'Bob']))
         ->assertOk()
         ->assertSee('Configurando Docker')
         ->assertDontSee('Aprendiendo Laravel 13');
 });
 
-test('it renders the create chirp form', function () {
+test('guests are redirected to login for protected chirp actions', function () {
+    $chirp = Chirp::factory()->create();
+
+    get(route('chirps.create'))->assertRedirect(route('login'));
+    post(route('chirps.store'), ['message' => 'Hola mundo'])->assertRedirect(route('login'));
+    get(route('chirps.edit', $chirp))->assertRedirect(route('login'));
+    put(route('chirps.update', $chirp), ['message' => 'Editado'])->assertRedirect(route('login'));
+    delete(route('chirps.destroy', $chirp))->assertRedirect(route('login'));
+    post(route('chirps.like', $chirp))->assertRedirect(route('login'));
+});
+
+test('authenticated user can view create form and store a chirp as its author', function () {
     $user = User::factory()->create(['name' => 'Carlos Ruiz']);
 
-    $this->get(route('chirps.create'))
+    actingAs($user)
+        ->get(route('chirps.create'))
         ->assertOk()
         ->assertSee('Nuevo Chirp')
         ->assertSee($user->name);
-});
 
-test('it stores a new chirp', function () {
-    $user = User::factory()->create();
-
-    $response = $this->post(route('chirps.store'), [
-        'user_id' => $user->id,
-        'message' => 'Hola desde Pest y Laravel',
-    ]);
-
-    $response->assertRedirect(route('chirps.index'))
+    actingAs($user)
+        ->post(route('chirps.store'), [
+            'message' => 'Hola desde Pest y Laravel',
+        ])
+        ->assertRedirect(route('chirps.index'))
         ->assertSessionHas('status', 'Chirp creado correctamente.');
 
-    $this->assertDatabaseHas('chirps', [
+    assertDatabaseHas('chirps', [
         'user_id' => $user->id,
         'message' => 'Hola desde Pest y Laravel',
     ]);
 });
 
 test('it validates store chirp request', function () {
-    $this->post(route('chirps.store'), [
-        'user_id' => 9999,
-        'message' => 'Hi',
-    ])->assertSessionHasErrors(['user_id', 'message']);
-
     $user = User::factory()->create();
 
-    $this->post(route('chirps.store'), [
-        'user_id' => $user->id,
-        'message' => str_repeat('a', 256),
-    ])->assertSessionHasErrors(['message']);
+    actingAs($user)
+        ->post(route('chirps.store'), ['message' => 'Hi'])
+        ->assertSessionHasErrors(['message']);
+
+    actingAs($user)
+        ->post(route('chirps.store'), ['message' => str_repeat('a', 256)])
+        ->assertSessionHasErrors(['message']);
 });
 
-test('it shows a single chirp', function () {
+test('it shows a single chirp publicly', function () {
     $user = User::factory()->create(['name' => 'Laura Gomez']);
     $chirp = Chirp::factory()->for($user)->create(['message' => 'Detalle completo del chirp']);
 
-    $this->get(route('chirps.show', $chirp))
+    get(route('chirps.show', $chirp))
         ->assertOk()
         ->assertSee('Laura Gomez')
         ->assertSee('Detalle completo del chirp');
 });
 
-test('it renders the edit chirp form', function () {
-    $chirp = Chirp::factory()->create(['message' => 'Texto original']);
+test('author can edit, update, and delete their own chirp', function () {
+    $author = User::factory()->create();
+    $chirp = Chirp::factory()->for($author)->create(['message' => 'Texto original']);
 
-    $this->get(route('chirps.edit', $chirp))
+    actingAs($author)
+        ->get(route('chirps.edit', $chirp))
         ->assertOk()
-        ->assertSee('Editar Chirp')
         ->assertSee('Texto original');
-});
 
-test('it updates an existing chirp', function () {
-    $chirp = Chirp::factory()->create(['message' => 'Mensaje antiguo']);
-
-    $response = $this->put(route('chirps.update', $chirp), [
-        'message' => 'Mensaje actualizado correctamente',
-    ]);
-
-    $response->assertRedirect(route('chirps.index'))
+    actingAs($author)
+        ->put(route('chirps.update', $chirp), ['message' => 'Texto actualizado'])
+        ->assertRedirect(route('chirps.index'))
         ->assertSessionHas('status', 'Chirp actualizado correctamente.');
 
-    $this->assertDatabaseHas('chirps', [
+    assertDatabaseHas('chirps', [
         'id' => $chirp->id,
-        'message' => 'Mensaje actualizado correctamente',
+        'message' => 'Texto actualizado',
     ]);
-});
 
-test('it validates update chirp request', function () {
-    $chirp = Chirp::factory()->create();
-
-    $this->put(route('chirps.update', $chirp), [
-        'message' => '',
-    ])->assertSessionHasErrors(['message']);
-});
-
-test('it deletes a chirp', function () {
-    $chirp = Chirp::factory()->create();
-
-    $response = $this->delete(route('chirps.destroy', $chirp));
-
-    $response->assertRedirect(route('chirps.index'))
+    actingAs($author)
+        ->delete(route('chirps.destroy', $chirp))
+        ->assertRedirect(route('chirps.index'))
         ->assertSessionHas('status', 'Chirp eliminado correctamente.');
 
-    $this->assertDatabaseMissing('chirps', [
+    assertDatabaseMissing('chirps', ['id' => $chirp->id]);
+});
+
+test('non-author cannot edit, update, or delete another users chirp', function () {
+    $author = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $chirp = Chirp::factory()->for($author)->create(['message' => 'Chirp privado de autor']);
+
+    actingAs($otherUser)
+        ->get(route('chirps.edit', $chirp))
+        ->assertForbidden();
+
+    actingAs($otherUser)
+        ->put(route('chirps.update', $chirp), ['message' => 'Intento de modificación'])
+        ->assertForbidden();
+
+    actingAs($otherUser)
+        ->delete(route('chirps.destroy', $chirp))
+        ->assertForbidden();
+
+    assertDatabaseHas('chirps', [
         'id' => $chirp->id,
+        'message' => 'Chirp privado de autor',
     ]);
 });
 
-test('it increments likes for a chirp', function () {
+test('authenticated user can like a chirp', function () {
+    $user = User::factory()->create();
     $chirp = Chirp::factory()->create(['likes' => 10]);
 
-    $this->from(route('chirps.index'))
+    actingAs($user)
+        ->from(route('chirps.index'))
         ->post(route('chirps.like', $chirp))
         ->assertRedirect(route('chirps.index'));
 

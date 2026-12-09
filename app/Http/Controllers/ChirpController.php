@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreChirpRequest;
 use App\Http\Requests\UpdateChirpRequest;
 use App\Models\Chirp;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ChirpController extends Controller
@@ -46,13 +46,9 @@ class ChirpController extends Controller
      */
     public function create(): View
     {
-        $users = User::query()
-            ->orderBy('name')
-            ->get(['id', 'name', 'username']);
+        Gate::authorize('create', Chirp::class);
 
-        return view('chirps.create', [
-            'users' => $users,
-        ]);
+        return view('chirps.create');
     }
 
     /**
@@ -60,7 +56,9 @@ class ChirpController extends Controller
      */
     public function store(StoreChirpRequest $request): RedirectResponse
     {
-        Chirp::create($request->validated());
+        Gate::authorize('create', Chirp::class);
+
+        $request->user()->chirps()->create($request->validated());
 
         return to_route('chirps.index')
             ->with('status', 'Chirp creado correctamente.');
@@ -83,6 +81,8 @@ class ChirpController extends Controller
      */
     public function edit(Chirp $chirp): View
     {
+        Gate::authorize('update', $chirp);
+
         $chirp->load('user');
 
         return view('chirps.edit', [
@@ -95,6 +95,8 @@ class ChirpController extends Controller
      */
     public function update(UpdateChirpRequest $request, Chirp $chirp): RedirectResponse
     {
+        Gate::authorize('update', $chirp);
+
         $chirp->update($request->validated());
 
         return to_route('chirps.index')
@@ -106,6 +108,8 @@ class ChirpController extends Controller
      */
     public function destroy(Chirp $chirp): RedirectResponse
     {
+        Gate::authorize('delete', $chirp);
+
         $chirp->delete();
 
         return to_route('chirps.index')

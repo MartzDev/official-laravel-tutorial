@@ -11,7 +11,7 @@ class StoreChirpRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user() !== null;
     }
 
     /**
@@ -22,7 +22,6 @@ class StoreChirpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'user_id' => ['required', 'integer', 'exists:users,id'],
             'message' => ['required', 'string', 'min:3', 'max:255'],
         ];
     }
@@ -35,7 +34,6 @@ class StoreChirpRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'user_id' => 'autor',
             'message' => 'mensaje',
         ];
     }
