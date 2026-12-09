@@ -77,9 +77,16 @@
                                     <form method="POST" action="{{ route('chirps.like', $chirp) }}">
                                         @csrf
                                         <button type="submit"
-                                            aria-label="Like chirp by {{ $chirp->user?->name ?? 'Anónimo' }}" title="Like"
-                                            class="inline-flex items-center justify-center rounded-radius border border-outline bg-surface p-2 text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 cursor-pointer">
-                                            <x-lucide-heart class="size-4 shrink-0" aria-hidden="true" />
+                                            aria-pressed="{{ $chirp->liked_by_user ? 'true' : 'false' }}"
+                                            aria-label="{{ $chirp->liked_by_user ? 'Quitar like al' : 'Dar like al' }} chirp de {{ $chirp->user?->name ?? 'Anónimo' }}"
+                                            title="{{ $chirp->liked_by_user ? 'Quitar like' : 'Like' }}"
+                                            @class([
+                                                'inline-flex items-center justify-center rounded-radius border p-2 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:opacity-80 cursor-pointer',
+                                                'border-danger/40 bg-danger/10 text-danger hover:bg-danger/20' => $chirp->liked_by_user,
+                                                'border-outline bg-surface text-on-surface hover:border-danger/40 hover:bg-danger/10 hover:text-danger' => ! $chirp->liked_by_user,
+                                            ])>
+                                            <x-lucide-heart @class(['size-4 shrink-0', 'fill-current' => $chirp->liked_by_user])
+                                                aria-hidden="true" />
                                         </button>
                                     </form>
                                 @else

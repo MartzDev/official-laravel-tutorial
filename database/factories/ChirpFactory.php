@@ -20,7 +20,7 @@ class ChirpFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'message' => fake()->realText(140),
+            'message' => fake()->sentence(12),
             'likes' => fake()->numberBetween(0, 500),
             'created_at' => fake()->dateTimeBetween('-7 days', 'now'),
         ];

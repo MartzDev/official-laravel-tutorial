@@ -151,11 +151,37 @@ test('non-author cannot edit, update, or delete another users chirp', function (
     ]);
 });
 
-test('authenticated user can like a chirp', function () {
+test('authenticated user toggles like and unlike on a chirp without duplicating likes', function () {
     $user = User::factory()->create();
+    $otherUser = User::factory()->create();
     $chirp = Chirp::factory()->create(['likes' => 10]);
 
+    // Primer clic: agrega like (10 -> 11)
     actingAs($user)
+        ->from(route('chirps.index'))
+        ->post(route('chirps.like', $chirp))
+        ->assertRedirect(route('chirps.index'));
+
+    expect($chirp->fresh()->likes)->toBe(11);
+    assertDatabaseHas('chirp_likes', [
+        'user_id' => $user->id,
+        'chirp_id' => $chirp->id,
+    ]);
+
+    // Segundo clic del mismo usuario: quita like / dislike (11 -> 10)
+    actingAs($user)
+        ->from(route('chirps.index'))
+        ->post(route('chirps.like', $chirp))
+        ->assertRedirect(route('chirps.index'));
+
+    expect($chirp->fresh()->likes)->toBe(10);
+    assertDatabaseMissing('chirp_likes', [
+        'user_id' => $user->id,
+        'chirp_id' => $chirp->id,
+    ]);
+
+    // Otro usuario puede dar like de forma independiente (10 -> 11)
+    actingAs($otherUser)
         ->from(route('chirps.index'))
         ->post(route('chirps.like', $chirp))
         ->assertRedirect(route('chirps.index'));

@@ -7,15 +7,29 @@
             </p>
         </div>
 
-        <form method="POST" action="{{ route('register.store') }}" class="space-y-4">
+        <form method="POST" action="{{ route('register.store') }}" class="space-y-4" x-data="{
+                name: @js(old('name', '')),
+                username: @js(old('username', '')),
+                usernameEdited: @js(filled(old('username'))),
+                suggestUsername() {
+                    if (this.usernameEdited) return;
+                    const clean = this.name
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .toLowerCase()
+                        .replace(/[^a-z0-9._]+/g, '')
+                        .slice(0, 31);
+                    this.username = clean ? `@${clean}` : '';
+                }
+            }">
             @csrf
 
             <div class="flex flex-col gap-1.5">
                 <label for="name" class="text-sm font-medium text-on-surface-strong">
                     Nombre
                 </label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus
-                    autocomplete="name" placeholder="Alex Martinez"
+                <input id="name" name="name" type="text" x-model="name" x-on:input="suggestUsername()" required
+                    autofocus autocomplete="name" placeholder="Alex Martinez"
                     class="w-full rounded-radius border border-outline bg-surface px-3 py-2 text-sm text-on-surface-strong placeholder:text-on-surface/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
                 @error('name')
                     <p class="text-xs font-medium text-danger">{{ $message }}</p>
@@ -26,8 +40,9 @@
                 <label for="username" class="text-sm font-medium text-on-surface-strong">
                     Nombre de usuario
                 </label>
-                <input id="username" name="username" type="text" value="{{ old('username') }}" required
-                    autocomplete="username" placeholder="@alexmartinez"
+                <input id="username" name="username" type="text" x-model="username"
+                    x-on:input="usernameEdited = username.trim() !== ''" required autocomplete="username"
+                    placeholder="@alexmartinez"
                     class="w-full rounded-radius border border-outline bg-surface px-3 py-2 text-sm text-on-surface-strong placeholder:text-on-surface/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
                 @error('username')
                     <p class="text-xs font-medium text-danger">{{ $message }}</p>

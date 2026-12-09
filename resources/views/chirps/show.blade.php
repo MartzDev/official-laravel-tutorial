@@ -46,8 +46,15 @@
                     <form method="POST" action="{{ route('chirps.like', $chirp) }}">
                         @csrf
                         <button type="submit"
-                            class="inline-flex items-center gap-1.5 rounded-radius border border-outline bg-surface px-3 py-1.5 text-sm font-medium text-on-surface transition hover:border-danger/40 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer">
-                            <x-lucide-heart class="size-4 shrink-0" aria-hidden="true" />
+                            aria-pressed="{{ $chirp->liked_by_user ? 'true' : 'false' }}"
+                            title="{{ $chirp->liked_by_user ? 'Quitar like' : 'Like' }}"
+                            @class([
+                                'inline-flex items-center gap-1.5 rounded-radius border px-3 py-1.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary cursor-pointer',
+                                'border-danger/40 bg-danger/10 text-danger hover:bg-danger/20' => $chirp->liked_by_user,
+                                'border-outline bg-surface text-on-surface hover:border-danger/40 hover:bg-danger/10 hover:text-danger' => ! $chirp->liked_by_user,
+                            ])>
+                            <x-lucide-heart @class(['size-4 shrink-0', 'fill-current' => $chirp->liked_by_user])
+                                aria-hidden="true" />
                             <span class="tabular-nums">{{ $chirp->likes }}</span>
                         </button>
                     </form>

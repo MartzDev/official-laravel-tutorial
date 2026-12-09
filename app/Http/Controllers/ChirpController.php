@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreChirpRequest;
 use App\Http\Requests\UpdateChirpRequest;
 use App\Models\Chirp;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -22,6 +24,11 @@ class ChirpController extends Controller
 
         $chirps = Chirp::query()
             ->with('user')
+            ->when($request->user(), function (Builder $query, User $user): void {
+                $query->withExists([
+                    'likedBy as liked_by_user' => fn (Builder $likeQuery) => $likeQuery->whereKey($user->id),
+                ]);
+            })
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $subQuery) use ($search): void {
                     $subQuery->where('message', 'like', "%{$search}%")
@@ -67,9 +74,15 @@ class ChirpController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Chirp $chirp): View
+    public function show(Request $request, Chirp $chirp): View
     {
         $chirp->load('user');
+
+        if ($request->user()) {
+            $chirp->loadExists([
+                'likedBy as liked_by_user' => fn (Builder $likeQuery) => $likeQuery->whereKey($request->user()->id),
+            ]);
+        }
 
         return view('chirps.show', [
             'chirp' => $chirp,
@@ -117,11 +130,21 @@ class ChirpController extends Controller
     }
 
     /**
-     * Increment the like counter for the specified chirp.
+     * Toggle like/unlike for the authenticated user on the specified chirp.
      */
-    public function like(Chirp $chirp): RedirectResponse
+    public function like(Request $request, Chirp $chirp): RedirectResponse
     {
-        $chirp->increment('likes');
+        $user = $request->user();
+
+        DB::transaction(function () use ($chirp, $user): void {
+            $toggled = $chirp->likedBy()->toggle($user->id);
+
+            if ($toggled['attached'] !== []) {
+                $chirp->increment('likes');
+            } elseif ($toggled['detached'] !== [] && $chirp->likes > 0) {
+                $chirp->decrement('likes');
+            }
+        });
 
         return back();
     }
